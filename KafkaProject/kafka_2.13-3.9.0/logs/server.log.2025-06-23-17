@@ -1,0 +1,4 @@
+[2025-06-23 17:07:39,648] INFO [GroupCoordinator 0]: Member rdkafka-089086f8-98b1-4ba3-a426-35e40fa03bb3 in group mygroup has failed, removing it from the group (kafka.coordinator.group.GroupCoordinator)
+[2025-06-23 17:07:39,648] INFO [GroupCoordinator 0]: Preparing to rebalance group mygroup in state PreparingRebalance with old generation 29 (__consumer_offsets-39) (reason: removing member rdkafka-089086f8-98b1-4ba3-a426-35e40fa03bb3 on heartbeat expiration) (kafka.coordinator.group.GroupCoordinator)
+[2025-06-23 17:07:40,535] INFO [GroupCoordinator 0]: Stabilized group mygroup generation 30 (__consumer_offsets-39) with 1 members (kafka.coordinator.group.GroupCoordinator)
+[2025-06-23 17:07:40,536] INFO [GroupCoordinator 0]: Assignment received from leader rdkafka-6106025a-ad1e-499a-9890-657ccff39d7f for group mygroup for generation 30. The group has 1 members, 0 of which are static. (kafka.coordinator.group.GroupCoordinator)

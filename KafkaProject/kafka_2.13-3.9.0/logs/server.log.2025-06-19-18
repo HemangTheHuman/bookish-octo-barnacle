@@ -1,0 +1,1 @@
+[2025-06-19 18:02:40,127] INFO [GroupMetadataManager brokerId=0] Group console-consumer-56784 transitioned to Dead in generation 2 (kafka.coordinator.group.GroupMetadataManager)

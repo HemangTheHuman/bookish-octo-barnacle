@@ -1,0 +1,17 @@
+[2025-05-30 14:49:51,472] INFO Cleaner 0: Beginning cleaning of log __consumer_offsets-39 (kafka.log.LogCleaner)
+[2025-05-30 14:49:51,472] INFO Cleaner 0: Building offset map for __consumer_offsets-39... (kafka.log.LogCleaner)
+[2025-05-30 14:49:51,720] INFO Cleaner 0: Building offset map for log __consumer_offsets-39 for 1 segments in offset range [0, 2006). (kafka.log.LogCleaner)
+[2025-05-30 14:49:51,742] INFO Cleaner 0: Offset map for log __consumer_offsets-39 complete. (kafka.log.LogCleaner)
+[2025-05-30 14:49:51,765] INFO Cleaner 0: Cleaning log __consumer_offsets-39 (cleaning prior to Fri May 30 14:47:29 IST 2025, discarding tombstones prior to upper bound deletion horizon Thu Jan 01 05:30:00 IST 1970)... (kafka.log.LogCleaner)
+[2025-05-30 14:49:51,768] INFO Cleaner 0: Cleaning LogSegment(baseOffset=0, size=229423, lastModifiedTime=1748596649330, largestRecordTimestamp=1748596649331) in log __consumer_offsets-39 into 0 with an upper bound deletion horizon 0 computed from the segment last modified time of 1748596649330,retaining deletes. (kafka.log.LogCleaner)
+[2025-05-30 14:49:51,777] INFO Cleaner 0: Swapping in cleaned segment LogSegment(baseOffset=0, size=415, lastModifiedTime=1748596649330, largestRecordTimestamp=1748596649331) for segment(s) List(LogSegment(baseOffset=0, size=229423, lastModifiedTime=1748596649330, largestRecordTimestamp=1748596649331)) in log Log(dir=/tmp/kafka-logs/__consumer_offsets-39, topicId=GANNBNbgReGmfLyNUxe5Mg, topic=__consumer_offsets, partition=39, highWatermark=2007, lastStableOffset=2007, logStartOffset=0, logEndOffset=2007) (kafka.log.LogCleaner)
+[2025-05-30 14:49:51,782] INFO [kafka-log-cleaner-thread-0]: 
+	Log cleaner thread 0 cleaned log __consumer_offsets-39 (dirty section = [0, 2006])
+	0.2 MB of log processed in 0.3 seconds (0.7 MB/sec).
+	Indexed 0.2 MB in 0.3 seconds (0.8 Mb/sec, 87.7% of total time)
+	Buffer utilization: 0.0%
+	Cleaned 0.2 MB in 0.0 seconds (5.8 Mb/sec, 12.3% of total time)
+	Start size: 0.2 MB (2,006 messages)
+	End size: 0.0 MB (2 messages)
+	99.8% size reduction (99.9% fewer messages)
+ (kafka.log.LogCleaner)

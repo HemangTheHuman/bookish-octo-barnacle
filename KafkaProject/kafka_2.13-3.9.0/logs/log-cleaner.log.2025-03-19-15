@@ -1,0 +1,19 @@
+[2025-03-19 15:30:37,003] INFO Starting the log cleaner (kafka.log.LogCleaner)
+[2025-03-19 15:31:37,062] INFO Cleaner 0: Beginning cleaning of log __consumer_offsets-39 (kafka.log.LogCleaner)
+[2025-03-19 15:31:37,063] INFO Cleaner 0: Building offset map for __consumer_offsets-39... (kafka.log.LogCleaner)
+[2025-03-19 15:31:37,088] INFO Cleaner 0: Building offset map for log __consumer_offsets-39 for 1 segments in offset range [59, 86). (kafka.log.LogCleaner)
+[2025-03-19 15:31:37,096] INFO Cleaner 0: Offset map for log __consumer_offsets-39 complete. (kafka.log.LogCleaner)
+[2025-03-19 15:31:37,109] INFO Cleaner 0: Cleaning log __consumer_offsets-39 (cleaning prior to Tue Mar 18 12:20:38 IST 2025, discarding tombstones prior to upper bound deletion horizon Mon Mar 10 16:18:19 IST 2025)... (kafka.log.LogCleaner)
+[2025-03-19 15:31:37,112] INFO Cleaner 0: Cleaning LogSegment(baseOffset=0, size=410, lastModifiedTime=1741690099114, largestRecordTimestamp=-1) in log __consumer_offsets-39 into 0 with an upper bound deletion horizon 1741603699114 computed from the segment last modified time of 1741690099114,retaining deletes. (kafka.log.LogCleaner)
+[2025-03-19 15:31:37,113] INFO Cleaner 0: Cleaning LogSegment(baseOffset=59, size=4509, lastModifiedTime=1742280638261, largestRecordTimestamp=1742280638262) in log __consumer_offsets-39 into 0 with an upper bound deletion horizon 1741603699114 computed from the segment last modified time of 1742280638261,retaining deletes. (kafka.log.LogCleaner)
+[2025-03-19 15:31:37,118] INFO Cleaner 0: Swapping in cleaned segment LogSegment(baseOffset=0, size=410, lastModifiedTime=1742280638261, largestRecordTimestamp=1742280638262) for segment(s) List(LogSegment(baseOffset=0, size=410, lastModifiedTime=1741690099114, largestRecordTimestamp=-1), LogSegment(baseOffset=59, size=4509, lastModifiedTime=1742280638261, largestRecordTimestamp=1742280638262)) in log Log(dir=/tmp/kafka-logs/__consumer_offsets-39, topicId=eWMB8MphScKpAQ0OazzXPQ, topic=__consumer_offsets, partition=39, highWatermark=87, lastStableOffset=87, logStartOffset=0, logEndOffset=87) (kafka.log.LogCleaner)
+[2025-03-19 15:31:37,123] INFO [kafka-log-cleaner-thread-0]: 
+	Log cleaner thread 0 cleaned log __consumer_offsets-39 (dirty section = [59, 86])
+	0.0 MB of log processed in 0.1 seconds (0.1 MB/sec).
+	Indexed 0.0 MB in 0.0 seconds (0.1 Mb/sec, 56.7% of total time)
+	Buffer utilization: 0.0%
+	Cleaned 0.0 MB in 0.0 seconds (0.2 Mb/sec, 43.3% of total time)
+	Start size: 0.0 MB (29 messages)
+	End size: 0.0 MB (2 messages)
+	91.7% size reduction (93.1% fewer messages)
+ (kafka.log.LogCleaner)

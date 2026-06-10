@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Analytics Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #fb67bb99 0%, #764ba2 100%);
+            --accent-gradient: linear-gradient(135deg, #54c9ff89 0%, #764ba29d 100%);
+            --dark-gradient: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 12px 40px rgba(0, 0, 0, 0.15);
+            --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--dark-gradient);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            animation: backgroundShift 20s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .main-container {
+            min-height: 100vh;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header with premium styling */
+        .main-header {
+            text-align: center;
+            padding: clamp(40px, 6vw, 60px) clamp(20px, 4vw, 40px);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: rotate 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .main-header h1 {
+            font-size: clamp(2rem, 2.2vw, 3.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 50%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+            margin-bottom: 15px;
+            letter-spacing: -0.02em;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 0 0 30px rgba(255, 255, 255, 0.5); }
+            100% { text-shadow: 0 0 50px rgba(255, 255, 255, 0.8); }
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 0.05em;
+        }
+
+        /* Premium filter section */
+        .header-filters {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: clamp(25px, 4vw, 40px);
+            margin: clamp(20px, 4vw, 40px);
+            box-shadow: var(--shadow-heavy);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-filters::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .header-filters h2 {
+            font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: clamp(25px, 4vw, 35px);
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #filter-form {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: clamp(20px, 4vw, 30px);
+            align-items: end;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .filter-item label {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+        }
+
+        .filter-item input, 
+        .filter-item select {
+            padding: 16px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+
+        .filter-item input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .filter-item:nth-child(6){
+            grid-column: 3;
+        }
+        .filter-item input:focus, 
+        .filter-item select:focus {
+            outline: none;
+            border-color: #4facfe;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(79, 172, 254, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .filter-item button {
+            padding: 16px 32px;
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+            position: relative;
+            overflow: hidden;
+            font-family: inherit;
+            
+        }
+
+        .filter-item button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .filter-item button:hover::before {
+            left: 100%;
+        }
+
+        .filter-item button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(79, 172, 254, 0.4);
+        }
+
+        .filter-item button:active {
+            transform: translateY(0);
+        }
+
+        .filter-count {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .filter-count p {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            font-weight: 500;
+        }
+
+        .filter-count a {
+            color: #4facfe;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 12px 24px;
+            background: rgba(79, 172, 254, 0.1);
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(79, 172, 254, 0.3);
+        }
+
+        .filter-count a:hover {
+            background: rgba(79, 172, 254, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        /* Premium chart containers */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: clamp(20px, 4vw, 30px);
+            padding: clamp(20px, 4vw, 30px);
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .chart-container {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: clamp(20px, 4vw, 30px);
+            box-shadow: var(--shadow-medium);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 450px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            right: -1px;
+            bottom: -1px;
+            background: var(--accent-gradient);
+            border-radius: 24px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .maximize-icon {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #00f1fe00;
+            font-size: 14px;
+            z-index: 10;
+            transition: all 0.3s ease;
+            background-image: url("{{ url_for('static',filename='max.png') }}");
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        .maximize-icon:hover {
+            
+            transform: scale(1.1);
+        }
+
+        .chart-container:hover::before {
+            opacity: 1;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        /* Pie chart container */
+        .pie-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: clamp(20px, 4vw, 30px);
+            padding: clamp(20px, 4vw, 30px);
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .pie-chart {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: clamp(20px, 4vw, 30px);
+            box-shadow: var(--shadow-medium);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 450px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pie-chart::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            right: -1px;
+            bottom: -1px;
+            background: var(--secondary-gradient);
+            border-radius: 24px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .pie-chart:hover::before {
+            opacity: 1;
+        }
+
+        .pie-chart:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-heavy);
+        }
+        .chart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .maximized-chart {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 90vw;
+            max-height: 90vh;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .close-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: rgba(244, 67, 54, 0.8);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .close-icon:hover {
+            background: rgba(244, 67, 54, 1);
+            transform: scale(1.1);
+        }
+        /* Premium footer */
+        footer {
+            text-align: center;
+            padding: clamp(40px, 6vw, 60px);
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 100%);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
+            margin-top: clamp(40px, 6vw, 60px);
+        }
+
+        footer p {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* Responsive breakpoints */
+        @media (max-width: 480px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .pie-container {
+                grid-template-columns: 1fr;
+            }
+            
+            #filter-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-count {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .chart-container,
+            .pie-chart {
+                min-height: 350px;
+            }
+        }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .pie-container {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+            
+            #filter-form {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .chart-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .pie-container {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            }
+        }
+
+        @media (min-width: 1025px) and (max-width: 1440px) {
+            .chart-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .pie-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1441px) {
+            .chart-grid {
+                grid-template-columns: repeat(2, 1fr);
+                max-width: 1800px;
+            }
+            
+            .pie-container {
+                grid-template-columns: repeat(4, 1fr);
+                max-width: 1800px;
+            }
+        }
+
+        /* Smooth entrance animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .chart-container,
+        .pie-chart {
+            animation: fadeInScale 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .header-filters {
+            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .main-header {
+            animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Loading states */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .loading::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-secondary);
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+        }
+
+        /* Plotly responsive settings */
+        .js-plotly-plot {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Selection styles */
+        ::selection {
+            background: rgba(79, 172, 254, 0.3);
+            color: white;
+        }
+
+        ::-moz-selection {
+            background: rgba(79, 172, 254, 0.3);
+            color: white;
+        }
+        .notification-tile {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.1) 0%, rgba(244, 67, 54, 0.05) 100%);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(244, 67, 54, 0.3);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(244,67,54,0.4);
+            transform: translateX(400px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            overflow: hidden;
+            /* position: relative; */
+        }
+        .notification-tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(244, 67, 54, 0.1), transparent);
+            animation: alertShimmer 2s infinite;
+        }
+
+        @keyframes alertShimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .notification-tile.show {
+            transform: translateX(0);
+            animation: alertPulse 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes alertPulse {
+            0% { 
+                box-shadow: 0 20px 60px rgba(244, 67, 54, 0.4);
+                border-color: rgba(244, 67, 54, 0.3);
+            }
+            100% { 
+                box-shadow: 0 25px 80px rgba(244, 67, 54, 0.6);
+                border-color: rgba(244, 67, 54, 0.5);
+            }
+        }
+
+        .notification-header {
+            background: linear-gradient(135deg, #b4241ad5 0%, #d32f2f 100%);
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            /* position: relative; */
+            /* overflow: hidden; */
+        }
+
+        .notification-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .notification-header:hover::before {
+            transform: translateX(100%);
+        }
+
+        .notification-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: -0.01em;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .notification-preview {
+            padding-left: 15px;
+            padding-right: 15px;
+            max-height: 0;
+            /* overflow: hidden; */
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, rgba(169, 23, 23, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(20px);
+        }
+
+        .notification-preview.expanded {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .record-item {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.789) 0%, rgba(244, 67, 54, 0.797) 100%);
+            border: 1px solid rgba(244, 67, 54, 0.2);
+            border-radius: 0px;
+            padding: 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            /* position: relative; */
+            /* overflow: hidden; */
+        }
+
+        .record-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        }
+
+        .record-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(244, 67, 54, 0.2);
+            border-color: rgba(244, 67, 54, 0.3);
+        }
+
+        .record-key {
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            letter-spacing: 0.01em;
+        }
+
+        .record-value {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .notification-summary {
+            padding: 20px 25px;
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.15) 0%, rgba(244, 67, 54, 0.08) 100%);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(244, 67, 54, 0.2);
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(244, 67, 54, 0.3);
+            border-radius: 50%;
+            border-top-color: #f44336;
+            animation: alertSpin 1s ease-in-out infinite;
+        }
+
+        @keyframes alertSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.2) 0%, rgba(244, 67, 54, 0.1) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.2);
+        }
+
+        /* Custom scrollbar for notification preview */
+        .notification-preview::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .notification-preview::-webkit-scrollbar-track {
+            background: rgba(244, 67, 54, 0.1);
+            border-radius: 10px;
+        }
+
+        .notification-preview::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            border-radius: 10px;
+        }
+
+        .notification-preview::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+        }
+    </style>
+    <script src="{{ url_for('static', filename='js/plotly-basic.js') }}"></script>
+</head>
+<body>
+    <!-- Floating particles background -->
+    <div class="particles" id="particles"></div>
+
+    <div class="chart-overlay" id="chart-overlay">
+        <div class="maximized-chart">
+            <button class="close-icon" id="close-chart">×</button>
+            <div id="maximized-chart-content"></div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <header class="main-header">
+            <h1>Satellite Data Archival, Monitoring, and Notification System in Object Storage</h1>
+            <!-- <p class="subtitle">Advanced Analytics & Data Visualization Platform</p> -->
+        </header>
+        
+        <div class="header-filters">
+            <h2>Filter Records</h2>
+            <form id="filter-form" method="POST" action="/filterRecords">
+                <div class="filter-item">
+                    <label for="satellite-name">Satellite Name:</label>
+                    <select id="satellite-name" name="satellite-name">
+                        <option value="">Select Satellite</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label for="sensor-name">Sensor Name:</label>
+                    <select id="sensor-name" name="sensor-name">
+                        <option value="">Select Sensor</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="event-type">Event Operation Type:</label>
+                    <select id="event-type" name="event-type">
+                        <option value="">Select event type</option>
+                        <option value="ObjectCreated">Object Created</option>
+                        <option value="ObjectRemoved">Object Removed</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="start-date">Start Date:</label>
+                    <input type="date" id="start-date" name="start-date">
+                </div>
+
+                <div class="filter-item">
+                    <label for="end-date">End Date:</label>
+                    <input type="date" id="end-date" name="end-date">
+                </div>
+            
+                <div class="filter-item">
+                    <button type="submit">Apply Filters</button>
+                </div>
+                
+            </form>
+            <div id="filter-line" style="display: none;">
+                <div class="filter-count" >
+                    <p>Found <span id="record-count">0</span> records matching your filters.</p>
+                    <a href="/records" target="_blank">See Records</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-container" data-chart-id="chart3">
+                <button class="maximize-icon" title="Maximize Chart"></button>
+                <div id="chart3"></div>
+            </div>
+            <div class="chart-container" data-chart-id="chart4">
+                <button class="maximize-icon" title="Maximize Chart"></button>
+                <div id="chart4"></div>
+            </div>
+            <div class="chart-container" data-chart-id="chart1">
+                <button class="maximize-icon" title="Maximize Chart"></button>
+                <div id="chart1"></div>
+            </div>
+            <div class="chart-container" data-chart-id="chart2">
+                <button class="maximize-icon" title="Maximize Chart"></button>
+                <div id="chart2"></div>
+            </div>
+        </div>
+
+        <div class="pie-container" id="pie-container">
+            <!-- Pie charts will be dynamically generated here -->
+        </div>
+        <div class="notification-tile" id="notificationTile">
+            <div class="notification-header" onclick="togglePreview()">
+                <div class="notification-title" id="notificationTitle">New Data Available</div>
+                <button class="close-btn" onclick="closeNotification(event)">×</button>
+            </div>
+            <!-- <div class="notification-summary" id="notificationSummary">
+                Click to view records
+            </div> -->
+            <div class="notification-preview" id="notificationPreview">
+                <!-- Records will be populated here -->
+            </div>
+        </div>
+        <footer>
+            <p>&copy;  Analytics Dashboard - Object Storage</p>
+        </footer>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = window.innerWidth > 768 ? 50 : 25;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Sample data - replace with your actual data
+        // const sampleData = {
+        //     sizebuckets: ['IRS1A-LISS1', 'IRS1B-LISS2', 'IRS1C-WIFI', 'CARTOSAT-PAN', 'RESOURCESAT-LISS3'],
+        //     gbcounts: [45.2, 78.9, 23.1, 156.7, 89.3],
+        //     fredcounts: [120, 89, 234, 156, 203],
+        //     otscounts: [89, 123, 167, 234, 145],
+        //     databuckets: ['IRS1A-LISS1', 'IRS1B-LISS2', 'IRS1C-WIFI', 'CARTOSAT-PAN', 'RESOURCESAT-LISS3'],
+        //     timebuckets: ['IRS1A-LISS1', 'IRS1B-LISS2', 'IRS1C-WIFI', 'CARTOSAT-PAN', 'RESOURCESAT-LISS3'],
+        //     last1: [12, 8, 15, 23, 18],
+        //     last24: [145, 234, 189, 267, 198]
+        // };
+        var sampleData={
+            sizebuckets:{{ data.sizebuckets|tojson }},
+            gbcounts:{{ data.gbcounts|tojson }},
+            fredcounts:{{ data.fredcounts|tojson }},
+            otscounts:{{ data.otscounts|tojson }},
+            databuckets:{{ data.databuckets|tojson }},
+            timebuckets:{{ data.timebuckets|tojson }},
+            last1:{{ data.last1|tojson }},
+            last24:{{ data.last24|tojson }}
+        };
+        let satellites=[];
+        let sensors=[];
+        for (let bucket of sampleData.sizebuckets){
+            let sat = bucket.slice(0,3);
+            let sensor = bucket.slice(3).replace(/-/g,'');
+            if (sat==="nis"){
+                sat = bucket.slice(0,5);
+                sensor = bucket.slice(5).replace(/-/g,'');
+            }
+            if (!satellites.some(existingSat =>JSON.stringify(existingSat)=== JSON.stringify(sat))){
+                satellites.push(sat);
+            }
+            if (!sensors.includes(sensor)){
+                sensors.push(sensor);
+            }
+        }
+        const sampleSatellites={{ satcounts|tojson}}
+        
+        
+        let maximizedChartData = null;
+
+        function maximizeChart(chartId) {
+            const chartElement = document.getElementById(chartId);
+            const overlay = document.getElementById('chart-overlay');
+            const maximizedContent = document.getElementById('maximized-chart-content');
+            
+            // Get the current chart data
+            const chartData = chartElement.data;
+            const chartLayout = chartElement.layout;
+            
+            // Store the data for potential updates
+            maximizedChartData = { data: chartData, layout: chartLayout, id: chartId };
+            
+            // Create maximized layout
+            const maximizedLayout = {
+                ...chartLayout,
+                width: Math.min(window.innerWidth * 0.8, 1200),
+                height: Math.min(window.innerHeight * 0.7, 600),
+                margin: { t: 80, b: 80, l: 80, r: 80 }
+            };
+            
+            // Show overlay
+            overlay.style.display = 'flex';
+            
+            // Create the maximized chart
+            setTimeout(() => {
+                Plotly.newPlot('maximized-chart-content', chartData, maximizedLayout, getResponsiveConfig());
+            }, 100);
+        }
+
+        function closeMaximizedChart() {
+            const overlay = document.getElementById('chart-overlay');
+            overlay.style.display = 'none';
+            maximizedChartData = null;
+            
+            // Clear the maximized chart content
+            document.getElementById('maximized-chart-content').innerHTML = '';
+        }
+        
+        function setupMaximizeListeners() {
+            // Add event listeners to all maximize icons
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('maximize-icon')) {
+                    const chartContainer = e.target.closest('[data-chart-id]');
+                    const chartId = chartContainer.getAttribute('data-chart-id');
+                    maximizeChart(chartId);
+                }
+            });
+
+            // Close maximized chart
+            document.getElementById('close-chart').addEventListener('click', closeMaximizedChart);
+            
+            // Close on overlay click (outside the chart)
+            document.getElementById('chart-overlay').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeMaximizedChart();
+                }
+            });
+
+            // Close on Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && maximizedChartData) {
+                    closeMaximizedChart();
+                }
+            });
+        }
+        
+        function getResponsiveConfig() {
+            return {
+                responsive: true,
+                displayModeBar: window.innerWidth > 768,
+                modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d'],
+                displaylogo: false,
+                toImageButtonOptions: {
+                    format: 'png',
+                    filename: 'chart',
+                    height: 500,
+                    width: 700,
+                    scale: 1
+                }
+            };
+        }
+
+        // Function to get responsive layout with premium dark theme
+        function getResponsiveLayout(title) {
+            const isMobile = window.innerWidth <= 768;
+            return {
+                title: {
+                    text: title,
+                    font: { 
+                        size: isMobile ? 16 : 20,
+                        family: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+                        color: '#ffffff'
+                    }
+                },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                margin: { 
+                    t: isMobile ? 50 : 70, 
+                    b: isMobile ? 50 : 70, 
+                    l: isMobile ? 50 : 70, 
+                    r: isMobile ? 30 : 50 
+                },
+                font: { 
+                    size: isMobile ? 12 : 14,
+                    family: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+                    color: '#ffffff'
+                },
+                xaxis: { 
+                    title: {
+                        text: 'Buckets',
+                        font: { color: '#ffffff' }
+                    },
+                    
+                },
+                yaxis: { 
+                    title: {
+                        text: title.includes('Size') ? 'Size (GB)' : 'Count',
+                        font: { color: '#ffffff' }
+                    },
+                    gridcolor: 'rgba(255,255,255,0.1)',
+                    tickfont: { color: '#ffffff' }
+                },
+                showlegend: !isMobile || title.includes('Data Type'),
+                legend: {
+                    orientation: isMobile ? 'h' : 'v',
+                    x: isMobile ? 0 : 1,
+                    y: isMobile ? -0.2 : 1,
+                    font: { color: '#ffffff' }
+                }
+            };
+        }
+
+        // Premium color schemes
+        const colorSchemes = {
+            primary: [
+  "#4facfe", "#00f2fe", "#43e97b", "#38f9d7", "#667eea", "#89f7fe", "#66a6ff", "#3a7bd5", "#00c9ff", "#92fe9d", "#00f0a8",
+  "#7f7fd5", "#86fde8", "#4dd0e1", "#2193b0", "#6dd5ed", "#70e1f5",
+  "#7de2fc", "#b9fbc0", "#84fab0", "#8fd3f4", "#91eae4", "#a1c4fd",
+  "#c2e9fb", "#43c6ac", "#191654", "#6a11cb", "#2575fc", "#6fb1fc",
+  "#9be15d", "#00d2ff", "#3ec6ff", "#74ebd5", "#acb6e5", "#d4fc79"
+],
+            secondary: ['#f093fb', '#f5576c', '#4facfe', '#00f2fe', '#43e97b', '#38f9d7'],
+            accent: ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe']
+        };
+
+        // Create charts with premium styling
+        function createCharts(Data) {
+            // Chart 1: Size Occupied in Buckets
+            const trace1 = {
+                x: Data.sizebuckets,
+                y: Data.gbcounts,
+                type: 'bar',
+                name: 'Bucket Size',
+                marker: { 
+                    color: colorSchemes.primary,
+                    line: { color: 'rgba(255, 255, 255, 0.2)', width: 1 }
+                }
+            };
+
+            Plotly.newPlot('chart1', [trace1], 
+                getResponsiveLayout('Size Occupied in Buckets (GB)'), 
+                getResponsiveConfig()
+            );
+            
+            // Chart 2: with vs without MetaData
+            const traceFred = {
+                x: Data.databuckets,
+                y: Data.fredcounts,
+                type: 'bar',
+                name: 'With MetaData',
+                marker: { color: '#4facfe' }
+            };
+
+            const traceOts = {
+                x: Data.databuckets,
+                y: Data.otscounts,
+                type: 'bar',
+                name: 'Without MetaData',
+                marker: { color: '#00f2fe' }
+            };
+
+            const layout2 = {
+                ...getResponsiveLayout('Object Count With/Without Metadata'),
+                barmode: 'group'
+            };
+
+            Plotly.newPlot('chart2', [traceFred, traceOts], layout2, getResponsiveConfig());
+
+            // Chart 3: Last 1 Hour
+            const traceLast1 = {
+                x: Data.timebuckets,
+                y: Data.last1,
+                type: 'bar',
+                name: 'Last 1 hour',
+                marker: { color: '#f093fb' }
+            };
+
+            Plotly.newPlot('chart3', [traceLast1], 
+                getResponsiveLayout('Objects Created in Last 1 Hour'), 
+                getResponsiveConfig()
+            );
+
+            // Chart 4: Last 24 Hours
+            const traceLast24 = {
+                x: Data.timebuckets,
+                y: Data.last24,
+                type: 'bar',
+                name: 'Last 24 hours',
+                marker: { color: '#43e97b' }
+            };
+
+            Plotly.newPlot('chart4', [traceLast24], 
+                getResponsiveLayout('Objects Created in Last 24 Hours'), 
+                getResponsiveConfig()
+            );
+        }
+
+        // Create pie charts with premium styling
+        function createPieCharts(Satellites) {
+            const pieContainer = document.getElementById('pie-container');
+            pieContainer.innerHTML = '';
+
+            Object.entries(Satellites).forEach(([satellite, sensors], index) => {
+                const chartDiv = document.createElement('div');
+                chartDiv.className = 'pie-chart';
+                chartDiv.innerHTML = `<div id="pie-chart-${satellite}"></div>`;
+                pieContainer.appendChild(chartDiv);
+
+                const data = {
+                    values: sensors.sensor_values,
+                    labels: sensors.sensor_keys,
+                    type: 'pie',
+                    hole: 0.4,
+                    marker: {
+                        colors: colorSchemes.primary.slice(0, sensors.sensor_keys.length),
+                        line: { color: 'rgba(255, 255, 255, 0.2)', width: 2 }
+                    },
+                    textfont: { color: '#ffffff' }
+                };
+
+                const layout = {
+                    title: {
+                        text: `Sensors on ${satellite}`,
+                        font: { 
+                            size: window.innerWidth <= 768 ? 16 : 18,
+                            family: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+                            color: '#ffffff'
+                        }
+                    },
+                    paper_bgcolor: 'rgba(0,0,0,0)',
+                    plot_bgcolor: 'rgba(0,0,0,0)',
+                    showlegend: true,
+                    legend: {
+                        orientation: window.innerWidth <= 768 ? 'h' : 'v',
+                        x: window.innerWidth <= 768 ? 0 : 1,
+                        y: window.innerWidth <= 768 ? -0.1 : 0.5,
+                        font: { color: '#ffffff' }
+                    },
+                    margin: { t: 50, b: 50, l: 30, r: 30 }
+                };
+
+                Plotly.newPlot(`pie-chart-${satellite}`, [data], layout, getResponsiveConfig());
+            });
+        }
+
+        // Create dropdown options
+        function createDropdownOptions() {
+            console.log(satellites)
+            const satDropdown = document.getElementById('satellite-name');
+            satellites.forEach(sat => {
+                const option = document.createElement('option');
+                option.value = sat;
+                option.textContent = sat;
+                satDropdown.appendChild(option);
+            });
+
+            const sensorDropdown = document.getElementById('sensor-name');
+            // sensors.forEach(sensor => {
+            //     const option = document.createElement('option');
+            //     option.value = sensor;
+            //     option.textContent = sensor;
+            //     sensorDropdown.appendChild(option);
+            //});
+            populateSensorDropdown(sensors);
+
+            satDropdown.addEventListener('change', function(){
+                const selectedSat = this.value;
+                updateSensorDropdown(selectedSat);
+            })
+        }
+        
+        function populateSensorDropdown(sensors){
+            const sensorDropdown = document.getElementById('sensor-name');
+            sensorDropdown.innerHTML='<option value="">Select Sensor</option>';
+            sensors.forEach(sensor => {
+                const option = document.createElement('option');
+                option.value = sensor;
+                option.textContent = sensor;
+                sensorDropdown.appendChild(option);
+
+            });
+
+        }
+
+        function updateSensorDropdown(selectedSat){
+            const sensorDropdown= document.getElementById('sensor-name');
+            if (!selectedSat){
+                let allSensors=[];
+                for (let bucket of sampleData.sizebuckets){
+                    let sensor= bucket.slice(3).replace(/-/,'');
+                    if ("nisar" in  bucket){
+                        sensor=bucket.slice(5).replace(/-/,'');
+                    }
+                    if (!allSensors.includes(sensor)){
+                        allSensors.push(sensor);
+                    }
+                }
+                populateSensorDropdown(allSensors);
+                return;
+            }
+            let filteredSensors = [];
+            for (let bucket of sampleData.sizebuckets){
+                let sat = bucket.slice(0,3);
+                let sensor = bucket.slice(3).replace(/-/,'');
+                if (sat==="nis"){
+                sat = bucket.slice(0,5);
+                sensor = bucket.slice(5).replace(/-/g,'');
+            }
+                if (sat===selectedSat && !filteredSensors.includes(sensor)){
+                    filteredSensors.push(sensor);
+                }
+            }
+            populateSensorDropdown(filteredSensors)
+        }
+        
+        // Resize handler
+        function handleResize() {
+            // Redraw all charts on window resize
+            const chartIds = ['chart1', 'chart2', 'chart3', 'chart4'];
+            chartIds.forEach(id => {
+                Plotly.Plots.resize(id);
+            });
+
+            // Redraw pie charts
+            Object.keys(sampleSatellites).forEach(satellite => {
+                Plotly.Plots.resize(`pie-chart-${satellite}`);
+            });
+        }
+
+        // Initialize everything
+        window.addEventListener('load', function() {
+            createParticles();
+            createDropdownOptions();
+            createCharts(sampleData);
+            createPieCharts(sampleSatellites);
+            setupMaximizeListeners();
+            
+            // // Update record count with animation
+            // const recordCount = Math.floor(Math.random() * 1000) + 100;
+            // let currentCount = 0;
+            // const increment = Math.ceil(recordCount / 50);
+            // const countElement = document.getElementById('record-count');
+            
+            // const countAnimation = setInterval(() => {
+            //     currentCount += increment;
+            //     if (currentCount >= recordCount) {
+            //         currentCount = recordCount;
+            //         clearInterval(countAnimation);
+            //     }
+            //     countElement.textContent = currentCount.toLocaleString();
+            // }, 30);
+        });
+
+        // Handle window resize
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                handleResize();
+                // Recreate particles on resize
+                document.getElementById('particles').innerHTML = '';
+                createParticles();
+            }, 300);
+        });
+
+        // Form submission with enhanced feedback
+        document.getElementById('filter-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Add loading state
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalText = submitButton.textContent;
+            submitButton.textContent = 'Applying...';
+            submitButton.disabled = true;
+            
+            const formData= new FormData(this)
+            fetch('/filterRecords',{
+                method:'POST',
+                body:formData
+            })
+            .then(response=>{
+                if(!response.ok){
+                    throw new Error("Network Error");
+                }
+                return response.json();
+            })
+            .then(data=>{
+                submitButton.textContent = originalText;
+                submitButton.disabled = false;
+                // Update record count with animation
+                const recordCount = data.counts
+                let currentCount = 0;
+                const increment = Math.ceil(recordCount / 10);
+                const filterCount = document.querySelector('.filter-count');
+                if (formData.get('sensor-name')=== "" && formData.get('satellite-name')=== "" && formData.get('event-type')=== "" && formData.get('start-date')=== "" && formData.get('end-date')=== ""){
+                    // console.log("jhinga la la hu hu")
+                    filterCount.innerHTML='<p>0 Filters selected. Total records found: <span id="record-count">0</span>.</p> <a href="/records" target="_blank">See Records</a>'   
+                }
+                else{
+                    filterCount.innerHTML='<p>Found <span id="record-count">0</span> records matching your filters.</p> <a href="/records" target="_blank">See Records</a>'
+                }
+                document.getElementById('filter-line').style.display='block'
+                const countElement = document.getElementById('record-count');
+                // console.log(formData.get('sensor-name'))
+                const countAnimation = setInterval(() => {
+                    currentCount += increment;
+                    if (currentCount >= recordCount) {
+                        currentCount = recordCount;
+                        clearInterval(countAnimation);
+                    }
+                    countElement.textContent = currentCount.toLocaleString();
+                }, 30);
+                filterCount.style.background = 'rgba(76, 175, 80, 0.2)';
+                setTimeout(() => {
+                    filterCount.style.background = 'rgba(255, 255, 255, 0.05)';
+                }, 2000);
+            })
+            // Simulate API call
+            // setTimeout(() => {
+            //     submitButton.textContent = originalText;
+            //     submitButton.disabled = false;
+                
+            //     // Update charts with new data (placeholder)
+            //     console.log('Filters applied successfully');
+                
+            //     // Show success feedback
+            //     const filterCount = document.querySelector('.filter-count');
+            //     filterCount.style.background = 'rgba(76, 175, 80, 0.2)';
+            //     setTimeout(() => {
+            //         filterCount.style.background = 'rgba(255, 255, 255, 0.05)';
+            //     }, 2000);
+            // }, 1500);
+        });
+
+        const satInput=document.getElementById('satellite-name')
+        const sensorInput=document.getElementById('sensor-name')
+        satInput.addEventListener('change',function(){
+            if (satInput.value!==""){
+                sensorInput.setAttribute('required','required')
+            } else {
+                sensorInput.removeAttribute('required')
+            }
+        })
+        // Add smooth scroll for any internal links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        let isPreviewExpanded = false;
+        let currentData = [];
+
+        // Configure your Flask app URL here
+
+        function fetchData(data) {
+
+            try {
+                // const response = await fetch(FLASK_API_URL);
+                
+                // if (!response.ok) {
+                //     throw new Error(`HTTP error! status: ${response.status}`);
+                // }
+                // const data = await response.json();
+                
+                currentData = Array.isArray(data) ? data : [data];
+                if (data.length>0){
+                showNotification(currentData);
+            }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                showError(`Failed to fetch data: ${error.message}`);
+            } finally {
+                // Reset button state
+                // btn.disabled = false;
+                // btnText.textContent = 'Fetch Data';
+            }
+        }
+
+        function showNotification(data) {
+            const tile = document.getElementById('notificationTile');
+            const title = document.getElementById('notificationTitle');
+            // const summary = document.getElementById('notificationSummary');
+            
+            // Update notification content
+            title.textContent = `${data.length} Object${data.length !== 1 ? 's' : ''} Deleted`;
+            // summary.textContent = `${data.length} record${data.length !== 1 ? 's' : ''} available. Click to view details.`;
+            
+            // Populate preview
+            populatePreview(data);
+            
+            // Show notification with animation
+            setTimeout(() => {
+                tile.classList.add('show');
+            }, 100);
+        }
+
+        function populatePreview(data) {
+            const preview = document.getElementById('notificationPreview');
+            preview.innerHTML = '';
+            
+            data.forEach((record, index) => {
+                const recordDiv = document.createElement('div');
+                recordDiv.className = 'record-item';
+                
+                let recordHTML = `<div class="record-key">Record ${index + 1}</div>`;
+                
+                if (typeof record === 'object' && record !== null) {
+                    Object.entries(record).forEach(([key, value]) => {
+                        recordHTML += `
+                            <div class="record-key">${key}:</div>
+                            <div class="record-value">${JSON.stringify(value, null, 2)}</div>
+                        `;
+                    });
+                } else {
+                    recordHTML += `<div class="record-value">${JSON.stringify(record, null, 2)}</div>`;
+                }
+                
+                recordDiv.innerHTML = recordHTML;
+                preview.appendChild(recordDiv);
+            });
+        }
+
+        function togglePreview() {
+            const preview = document.getElementById('notificationPreview');
+            isPreviewExpanded = !isPreviewExpanded;
+            
+            if (isPreviewExpanded) {
+                preview.classList.add('expanded');
+            } else {
+                preview.classList.remove('expanded');
+            }
+        }
+
+        function closeNotification(event) {
+            event.stopPropagation(); // Prevent triggering the toggle
+            const tile = document.getElementById('notificationTile');
+            tile.classList.remove('show');
+            
+            // Reset preview state
+            setTimeout(() => {
+                isPreviewExpanded = false;
+                document.getElementById('notificationPreview').classList.remove('expanded');
+            }, 400);
+        }
+
+        function showError(message) {
+            const errorContainer = document.getElementById('error-container');
+            errorContainer.innerHTML = `<div class="error-message">${message}</div>`;
+        }
+
+
+        setInterval(function(){
+            fetch('/refresh',{
+                method:'POST',
+                
+            })
+            .then(response=>{
+                if(!response.ok){
+                    throw new Error("Network Error");
+                }
+                return response.json();
+            })
+            .then(data=>{
+                // console.log(data);
+                createCharts(data.data);
+                createPieCharts(data.satcounts);
+                setupMaximizeListeners();
+                // console.log("Zhinga lala hu")
+                fetchData(data.noti_data)
+
+            })
+        },300000)
+    </script>
+</body>
+</html>

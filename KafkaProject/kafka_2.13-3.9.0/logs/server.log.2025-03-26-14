@@ -1,0 +1,7 @@
+[2025-03-26 14:07:54,724] INFO [LocalLog partition=mybucket-0, dir=/tmp/kafka-logs] Rolled new log segment at offset 4 in 5 ms. (kafka.log.LocalLog)
+[2025-03-26 14:07:54,728] INFO [UnifiedLog partition=mybucket-0, dir=/tmp/kafka-logs] Incremented log start offset to 4 due to segment deletion (kafka.log.UnifiedLog)
+[2025-03-26 14:07:54,729] INFO [UnifiedLog partition=mybucket-0, dir=/tmp/kafka-logs] Deleting segment LogSegment(baseOffset=0, size=3053, lastModifiedTime=1742373554326, largestRecordTimestamp=1742373251404) due to log retention time 604800000ms breach based on the largest record timestamp in the segment (kafka.log.UnifiedLog)
+[2025-03-26 14:08:54,732] INFO [LocalLog partition=mybucket-0, dir=/tmp/kafka-logs] Deleting segment files LogSegment(baseOffset=0, size=3053, lastModifiedTime=1742373554326, largestRecordTimestamp=1742373251404) (kafka.log.LocalLog$)
+[2025-03-26 14:08:54,734] INFO Deleted log /tmp/kafka-logs/mybucket-0/00000000000000000000.log.deleted. (org.apache.kafka.storage.internals.log.LogSegment)
+[2025-03-26 14:08:54,739] INFO Deleted offset index /tmp/kafka-logs/mybucket-0/00000000000000000000.index.deleted. (org.apache.kafka.storage.internals.log.LogSegment)
+[2025-03-26 14:08:54,740] INFO Deleted time index /tmp/kafka-logs/mybucket-0/00000000000000000000.timeindex.deleted. (org.apache.kafka.storage.internals.log.LogSegment)

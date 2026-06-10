@@ -1,0 +1,8 @@
+{
+	"TopicConfigurations": [
+		{
+	"TopicArn": "arn:aws:sns:us-east-1:2:test",
+	"Events": ["s3:ObjectCreated:*", "s3:ObjectRemoved:*"]
+}
+]
+}

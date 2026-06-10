@@ -1,0 +1,1 @@
+[2025-03-21 15:51:57,443] INFO [LocalLog partition=test-0, dir=/tmp/kafka-logs] Rolled new log segment at offset 136 in 2 ms. (kafka.log.LocalLog)

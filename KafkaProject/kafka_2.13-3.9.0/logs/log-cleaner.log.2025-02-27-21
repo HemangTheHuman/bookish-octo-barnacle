@@ -1,0 +1,2 @@
+[2025-02-27 21:38:56,469] INFO Shutting down the log cleaner. (kafka.log.LogCleaner)
+[2025-02-27 21:39:12,365] INFO Starting the log cleaner (kafka.log.LogCleaner)

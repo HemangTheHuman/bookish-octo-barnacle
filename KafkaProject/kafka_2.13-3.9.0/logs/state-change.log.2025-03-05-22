@@ -1,0 +1,1 @@
+[2025-03-05 22:21:16,070] INFO [Controller id=0 epoch=8] Sending UpdateMetadata request to brokers HashSet() for 0 partitions (state.change.logger)

@@ -1,0 +1,7 @@
+[2025-06-24 15:54:52,509] INFO Creating topic nisar-s with configuration {} and initial partition assignment HashMap(0 -> ArrayBuffer(0)) (kafka.zk.AdminZkClient)
+[2025-06-24 15:54:52,534] INFO [Controller id=0, targetBrokerId=0] Node 0 disconnected. (org.apache.kafka.clients.NetworkClient)
+[2025-06-24 15:54:52,535] INFO [ReplicaFetcherManager on broker 0] Removed fetcher for partitions Set(nisar-s-0) (kafka.server.ReplicaFetcherManager)
+[2025-06-24 15:54:52,537] INFO [LogLoader partition=nisar-s-0, dir=/tmp/kafka-logs] Loading producer state till offset 0 with message format version 2 (kafka.log.UnifiedLog$)
+[2025-06-24 15:54:52,537] INFO Created log for partition nisar-s-0 in /tmp/kafka-logs/nisar-s-0 with properties {} (kafka.log.LogManager)
+[2025-06-24 15:54:52,537] INFO [Partition nisar-s-0 broker=0] No checkpointed highwatermark is found for partition nisar-s-0 (kafka.cluster.Partition)
+[2025-06-24 15:54:52,537] INFO [Partition nisar-s-0 broker=0] Log loaded for partition nisar-s-0 with initial high watermark 0 (kafka.cluster.Partition)

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MongoDB Records Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-gradient: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --shadow-medium: 0 12px 40px rgba(0, 0, 0, 0.15);
+            --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--dark-gradient);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            animation: backgroundShift 20s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .main-container {
+            min-height: 100vh;
+            position: relative;
+            z-index: 2;
+        }
+
+        .main-header {
+            text-align: center;
+            padding: clamp(40px, 6vw, 50px) clamp(20px, 4vw, 40px);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-header h1 {
+            font-size: clamp(2rem, 2.2vw, 3.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 50%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+            margin-bottom: 15px;
+            letter-spacing: -0.02em;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 0 0 30px rgba(255, 255, 255, 0.5); }
+            100% { text-shadow: 0 0 50px rgba(255, 255, 255, 0.8); }
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 0.05em;
+        }
+
+        .header-filters {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: clamp(25px, 4vw, 40px);
+            margin: clamp(20px, 4vw, 40px);
+            box-shadow: var(--shadow-heavy);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-filters h2 {
+            font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: clamp(25px, 4vw, 35px);
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #filter-form {
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .filter-item label {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+        }
+
+        .filter-item input, 
+        .filter-item select {
+            padding: 16px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+
+        .filter-item input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .filter-item input:focus, 
+        .filter-item select:focus {
+            outline: none;
+            border-color: #4facfe;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(79, 172, 254, 0.2);
+            transform: translateY(-2px);
+        }
+        .filter-item:nth-child(6){
+            grid-column: 2;
+        }
+        .filter-item:nth-child(7){
+            grid-column: 4;
+        }
+        .filter-item button {
+            padding: 16px 32px;
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+            position: relative;
+            overflow: hidden;
+            font-family: inherit;
+        }
+
+        .filter-item button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(79, 172, 254, 0.4);
+        }
+
+        .header-filters a.button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 32px;
+            background: var(--primary-gradient);
+            color: white;
+            text-decoration: none;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            margin-top: 20px;
+        }
+
+        .header-filters a.button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .content-section {
+            padding: clamp(20px, 4vw, 40px);
+            max-width: 1950px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: clamp(20px, 4vw, 30px);
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #search-bar {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto clamp(20px, 4vw, 30px);
+            padding: 16px 24px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            font-size: clamp(1rem, 2.5vw, 1.1rem);
+            font-family: inherit;
+            transition: all 0.3s ease;
+            display: block;
+            
+        }
+
+        #search-bar:focus {
+            outline: none;
+            border-color: #4facfe;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(79, 172, 254, 0.2);
+        }
+
+        #search-bar::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .table-container {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: clamp(20px, 4vw, 30px);
+            box-shadow: var(--shadow-medium);
+            overflow: hidden;
+            margin-bottom: clamp(20px, 4vw, 30px);
+        }
+
+        #data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+            background: transparent;
+        }
+
+        #data-table th,
+        #data-table td {
+            padding: clamp(4px, 1vw, 6px);
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            font-size: clamp(0.85rem, 1.8vw, 0.95rem);
+        }
+
+        #data-table th {
+            background: rgba(79, 172, 254, 0.1);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: clamp(0.8rem, 1vw, 0.9rem);
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(10px);
+        }
+
+        #data-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        #data-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: scale(1.01);
+        }
+
+        #pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: clamp(20px, 4vw, 30px);
+            flex-wrap: wrap;
+        }
+
+        #pagination button {
+            padding: 12px 24px;
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.3);
+            font-family: inherit;
+        }
+
+        #pagination button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        #pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #page-number {
+            font-weight: 600;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: var(--text-primary);
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Responsive breakpoints */
+        @media (max-width: 768px) {
+            #filter-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            #data-table {
+                min-width: 800px;
+            }
+            
+            #pagination {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-filters {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .content-section {
+                padding: 15px;
+            }
+            
+            #data-table th,
+            #data-table td {
+                padding: 8px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Smooth entrance animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-filters {
+            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .main-header {
+            animation: fadeInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .table-container {
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-gradient);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+        }
+
+        /* Selection styles */
+        ::selection {
+            background: rgba(79, 172, 254, 0.3);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- <div class="main-header">
+            <h1>MongoDB Records Dashboard</h1>
+        </div> -->
+
+        <!-- <div class="header-filters">
+            <h2>Filter Records</h2>
+            <form id="filter-form" method="POST" action="/records">
+                <div class="filter-item">
+                    <label for="satellite-name">Satellite Name:</label>
+                    <select id="satellite-name" name="satellite-name">
+                        <option value="">Select Satellite</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label for="sensor-name">Sensor Name:</label>
+                    <select id="sensor-name" name="sensor-name">
+                        <option value="">Select Sensor</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="event-type">Event Type:</label>
+                    <select id="event-type" name="event-type">
+                        <option value="">Select event type</option>
+                        <option value="ObjectCreated">Object Created</option>
+                        <option value="ObjectRemoved">Object Removed</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="start-date">Start Date:</label>
+                    <input type="date" id="start-date" name="start-date">
+                </div>
+
+                <div class="filter-item">
+                    <label for="end-date">End Date:</label>
+                    <input type="date" id="end-date" name="end-date">
+                </div>
+
+                <div class="filter-item">
+                    <button type="submit">Apply Filters</button>
+                </div>
+            </form>
+        </div> -->
+        <!-- <div class="filter-item">
+            <a href="/" class="button">Back To Dashboard</a>
+        </div> -->
+        <div class="header-filters">
+            <h1 class="section-title">Notification Records</h1>
+            <form id="filter-form">
+                <input type="text" id="search-bar" placeholder="Search records..." onkeyup="filterTable()">
+                <div class="filter-item">
+                    <a href="#" class="button" onclick="closeTab()">Back To Dashboard </a>
+                </div>
+            </form>
+        </div>
+        <div class="content-section">
+            
+            <div class="table-container">
+                <table id="data-table">
+                    <thead>
+                        <tr>
+                            <th>Bucket Name</th>
+                            <th>Event Date and Time</th>
+                            <th>Object Name</th>
+                            <th>Path in Bucket</th>
+                            <th>Event Name</th>
+                            <th>User Metadata</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="pagination">
+                <button onclick="previousPage()">Previous</button>
+                <span id="page-number">Page 1</span>
+                <button onclick="nextPage()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function filterTable() {
+            var input = document.getElementById("search-bar");
+            var filter = input.value.toLowerCase();
+            var table = document.getElementById("data-table");
+            var rows = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < rows.length; i++) {
+                var cells = rows[i].getElementsByTagName("td");
+                var rowText = "";
+                for (var j = 0; j < cells.length; j++) {
+                    rowText += cells[j].textContent.toLowerCase() + " ";
+                }
+                if (rowText.indexOf(filter) > -1) {
+                    rows[i].style.display = "";
+                } else {
+                    rows[i].style.display = "none";
+                }
+            }
+        }
+
+        const rowsPerPage = 35;
+        let currentPage = 1;
+        var TableData = {{ records|tojson }};
+        const cunt= {{ count|tojson }};
+
+        function renderTable() {
+            const tbody = document.querySelector("#data-table tbody");
+            tbody.innerHTML = '';
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const endIndex = currentPage * rowsPerPage;
+            const currentRows = TableData.slice(startIndex, endIndex);
+            
+            currentRows.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row.bucket_name}</td>
+                    <td>${row.event_time}</td>
+                    <td>${row.object_name}</td>
+                    <td>${row.path_in_bucket}</td>
+                    <td>${row.event_name}</td>
+                    <td>${row.user_metadata}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('page-number').innerText = `Page ${currentPage} of ${Math.trunc(cunt/rowsPerPage)+1}`;
+            
+            // Update button states
+            const prevBtn = document.querySelector('#pagination button:first-child');
+            const nextBtn = document.querySelector('#pagination button:last-child');
+            const totalPages = Math.ceil(TableData.length / rowsPerPage);
+            
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage >= totalPages;
+        }
+
+        function nextPage() {
+            const totalPages = Math.ceil(TableData.length / rowsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderTable();
+            }
+        }
+
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable();
+            }
+        }
+
+        function createDropdownOptions(buckets) {
+            let sats = [];
+            let sensors = [];
+            for (let bucket of buckets) {
+                let sat = bucket.slice(0, 3);
+                let sensor = bucket.slice(3).replace(/-/g, '');
+                if (!sats.includes(sat)) {
+                    sats.push(sat);
+                }
+                if (!sensors.includes(sensor)) {
+                    sensors.push(sensor);
+                }
+            }
+            console.log(buckets)
+            const satDropdown = document.getElementById('satellite-name');
+            satDropdown.innerHTML = '<option value="">Select Satellite</option>';
+            sats.forEach(sat => {
+                const option = document.createElement('option');
+                option.value = sat;
+                option.textContent = sat;
+                satDropdown.appendChild(option);
+            });
+            
+            const sensorDropdown = document.getElementById('sensor-name');
+            populateSensorDropdown(sensors);
+
+            satDropdown.addEventListener('change', function(){
+                const selectedSat = this.value;
+                updateSensorDropdown(selectedSat,buckets);
+            })
+        }
+        function populateSensorDropdown(sensors){
+            const sensorDropdown = document.getElementById('sensor-name');
+            sensorDropdown.innerHTML='<option value="">Select Sensor</option>';
+            sensors.forEach(sensor => {
+                const option = document.createElement('option');
+                option.value = sensor;
+                option.textContent = sensor;
+                sensorDropdown.appendChild(option);
+
+            });
+
+        }
+
+        function updateSensorDropdown(selectedSat,buckets){
+            const sensorDropdown= document.getElementById('sensor-name');
+            if (!selectedSat){
+                let allSensors=[];
+                for (let bucket of buckets){
+                    let sensor= bucket.slice(3).replace(/-/,'');
+                    if (!allSensors.includes(sensor)){
+                        allSensors.push(sensor);
+                    }
+                }
+                populateSensorDropdown(allSensors);
+                return;
+            }
+            let filteredSensors = [];
+            for (let bucket of buckets){
+                let sat = bucket.slice(0,3);
+                let sensor = bucket.slice(3).replace(/-/,'');
+                if (sat===selectedSat && !filteredSensors.includes(sensor)){
+                    filteredSensors.push(sensor);
+                }
+            }
+            populateSensorDropdown(filteredSensors)
+        }
+        function closeTab(){
+            window.close();
+        }
+        window.onload = function() {
+            renderTable();
+            // createDropdownOptions({{ buckets|tojson }});
+        };
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[2025-05-30 14:49:39,424] INFO [LocalLog partition=dpqas-0, dir=/tmp/kafka-logs] Rolled new log segment at offset 13708 in 6 ms. (kafka.log.LocalLog)
+[2025-05-30 14:49:39,425] INFO [ProducerStateManager partition=dpqas-0] Wrote producer snapshot at offset 13708 with 0 producer ids in 1 ms. (org.apache.kafka.storage.internals.log.ProducerStateManager)
+[2025-05-30 14:49:44,347] INFO [LocalLog partition=__consumer_offsets-39, dir=/tmp/kafka-logs] Rolled new log segment at offset 2006 in 1 ms. (kafka.log.LocalLog)
+[2025-05-30 14:49:44,347] INFO [ProducerStateManager partition=__consumer_offsets-39] Wrote producer snapshot at offset 2006 with 0 producer ids in 0 ms. (org.apache.kafka.storage.internals.log.ProducerStateManager)
+[2025-05-30 14:50:51,779] INFO [UnifiedLog partition=__consumer_offsets-39, dir=/tmp/kafka-logs] Deleting segment files LogSegment(baseOffset=0, size=229423, lastModifiedTime=1748596649330, largestRecordTimestamp=1748596649331) (kafka.log.LocalLog$)
+[2025-05-30 14:50:51,781] INFO Deleted log /tmp/kafka-logs/__consumer_offsets-39/00000000000000000000.log.deleted. (org.apache.kafka.storage.internals.log.LogSegment)
+[2025-05-30 14:50:51,785] INFO Deleted offset index /tmp/kafka-logs/__consumer_offsets-39/00000000000000000000.index.deleted. (org.apache.kafka.storage.internals.log.LogSegment)
+[2025-05-30 14:50:51,785] INFO Deleted time index /tmp/kafka-logs/__consumer_offsets-39/00000000000000000000.timeindex.deleted. (org.apache.kafka.storage.internals.log.LogSegment)

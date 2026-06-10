@@ -1,0 +1,24 @@
+{
+	"queueObjectNotificationCountThreshold": 1,
+	"status": "ENABLED",
+	"topicResource": {
+		"1": {
+			"topicNames": [
+				"test"
+			],
+			"notificationConnection": {
+				"ipPorts": [
+					{
+						"ip": "10.4.1.52",
+						"port": 9092
+					}
+				],
+				"caCertGuid": "",
+				"caCertName": "",
+				"clientSslKeypairGuid": "",
+				"clientSslKeypairName": "",
+				"enableHostNameVerification": false
+			}
+		}
+	}
+}
